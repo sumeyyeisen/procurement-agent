@@ -1,0 +1,30 @@
+from fastapi import FastAPI, HTTPException
+
+from db import run_query
+from queries import PRESETS
+
+app = FastAPI(title="Procurement Agent API")
+
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.get("/api/presets")
+def list_presets():
+    return [
+        {"id": key, "title": p["title"], "description": p["description"]}
+        for key, p in PRESETS.items()
+    ]
+
+
+@app.get("/api/presets/{preset_id}")
+def run_preset(preset_id: str):
+    preset = PRESETS.get(preset_id)
+    if preset is None:
+        raise HTTPException(status_code=404, detail="Böyle bir hazır soru yok.")
+    result = run_query(preset["sql"])
+    if "error" in result:
+        raise HTTPException(status_code=500, detail=result["error"])
+    return {"title": preset["title"], **result}
