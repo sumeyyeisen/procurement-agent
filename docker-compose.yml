@@ -5,6 +5,7 @@ services:
       POSTGRES_DB: procurement
       POSTGRES_USER: admin
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      READONLY_PASSWORD: ${READONLY_PASSWORD}
     ports:
       - "5433:5432"
     volumes:
