@@ -1,0 +1,98 @@
+# Procurement Agent
+
+Satın alma ve şantiye maliyeti verilerini güvenli biçimde sorgulayan karar destek paneli. Claude ile AI agent katmanı için tasarlanmış bir altyapı: **salt-okunur veritabanı rolü**, **doğrulamalı sorgu katmanı** ve **denetim günlüğü** hazır.
+
+> **Durum:** Panel ve güvenlik altyapısı çalışıyor. Serbest metinle soru soran Claude agent katmanı (tool use) bir sonraki adım. Veriler tamamen kurgusaldır.
+
+## Ekran görüntüleri
+
+| Bütçe durumu | Çimento: fiyat ve teslimat | Bekleyen teklifler |
+|---|---|---|
+| ![Bütçe](docs/screenshots/budget.png) | ![Çimento](docs/screenshots/cement.png) | ![Bekleyen](docs/screenshots/pending.png) |
+
+Verideki hikâyeler bilinçli kurgulandı: İzmir ve Antalya projeleri bütçeyi aşıyor; Uludağ Çimento en ucuz ama en yavaş, Sağlam Beton en pahalı ama en hızlı tedarikçi. Bu, "en ucuz mu en hızlı mı?" gibi gerçek bir karar ikilemi yaratır.
+
+## Mimari
+
+```mermaid
+flowchart LR
+    U[Kullanıcı / Tarayıcı] --> F[Web paneli<br/>HTML + JS]
+    F --> A[FastAPI]
+    A --> Q[Sorgu katmanı<br/>doğrulama · satır sınırı · log]
+    Q -->|agent_ro<br/>salt-okunur| D[(PostgreSQL 16)]
+    A -.->|planlanan| C[Claude API<br/>tool use]
+    C -.-> Q
+```
+
+Claude eklendiğinde SQL'i kendisi çalıştırmayacak: sadece "şu sorguyu çalıştır" isteği üretecek, bu isteği **sorgu katmanı** doğrulayıp çalıştıracak. Veritabanına erişen tek nokta burası.
+
+## Güvenlik modeli
+
+Bir dil modeli yanlış anlayabilir veya kandırılabilir. Bu yüzden "agent'a DELETE yazma" demek yerine garantiyi veritabanına bırakıyoruz:
+
+| Katman | Ne yapar | Doğrulama |
+|---|---|---|
+| `GRANT` yetkileri | Rol yalnızca 5 tabloda `SELECT` yapabilir | `DELETE`/`INSERT` → `permission denied`, `DROP` → `must be owner` |
+| `statement_timeout = 5s` | Ağır sorguyu keser | `pg_sleep(10)` iptal edilir |
+| `CONNECTION LIMIT 5` | Bağlantı sayısını sınırlar | Rol tanımında |
+| `default_transaction_read_only` | İkinci emniyet | Oturum içinden kapatılabilir, bu yüzden tek başına güvenilmez; kapatılsa bile `GRANT` engeller |
+| Sorgu doğrulayıcı | Tek ifade, yalnızca `SELECT`/`WITH`, yasak kelime taraması | `WITH x AS (DELETE ...)` yakalanır |
+| Sonuç sınırı | En fazla 100 satır, `truncated` bayrağı | Bağlam ve maliyet kontrolü |
+| Denetim günlüğü | Her sorgu `logs/queries.jsonl` dosyasına yazılır | Başarılı ve reddedilen sorgular |
+
+Şifreler `.env` dosyasında tutulur ve repoya girmez; `.env.example` gereken değişkenleri gösterir.
+
+## Teknolojiler
+
+Python · FastAPI · PostgreSQL 16 · Docker Compose · psycopg 3 · düz HTML/JS (bağımlılıksız panel)
+
+## Kurulum
+
+```bash
+git clone https://github.com/sumeyyeisen/procurement-agent.git
+cd procurement-agent
+
+# 1) Ortam değişkenleri
+cp .env.example .env
+# .env içinde iki şifreyi doldurun, örn: openssl rand -hex 16
+
+# 2) Veritabanı (tablolar ve salt-okunur rol otomatik oluşur)
+docker compose up -d
+sleep 20                             # ilk kurulumda veritabanının hazırlanmasını bekleyin
+
+# 3) Backend
+cd backend
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+python seed.py                       # kurgusal veriyi yükler
+uvicorn main:app --port 8000
+```
+
+Panel: http://localhost:8000 · API dokümantasyonu: http://localhost:8000/docs
+
+> Veritabanı dışarıya **5433** portundan açılır (yerel PostgreSQL ile çakışmamak için).
+
+## Proje yapısı
+
+```
+db/init/            Şema ve salt-okunur rol betikleri (ilk kurulumda çalışır)
+backend/db.py       Güvenli sorgu katmanı
+backend/queries.py  Hazır sorular
+backend/main.py     FastAPI uygulaması
+backend/seed.py     Kurgusal veri üretici
+frontend/           Web paneli
+```
+
+## Yol haritası
+
+- [x] Şema, kurgusal veri, salt-okunur rol
+- [x] Güvenli sorgu katmanı ve denetim günlüğü
+- [x] Web paneli ve hazır sorular
+- [ ] Claude tool use ile serbest metin soruları
+- [ ] Haftalık yönetici raporu
+- [ ] Otomatik testler (sorgu doğrulayıcı)
+
+## Geliştirme süreci
+
+Bu proje Claude ile birlikte, adım adım geliştirildi. Mimari kararlar (rol ve yetki modeli, katmanlı koruma, veri tasarımı) üzerinde tartışarak ilerledim ve güvenlik iddialarının her birini gerçek komutlarla test ettim.
