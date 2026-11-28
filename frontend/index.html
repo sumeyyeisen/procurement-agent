@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Satın Alma Karar Destek Paneli</title>
+<style>
+:root { --bg:#f6f7f9; --card:#fff; --text:#1c2430; --muted:#667085; --line:#e4e7ec;
+        --accent:#2f6fed; --warn:#d92d20; --ok:#2f6fed; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0f141b; --card:#171e28; --text:#e7ebf0; --muted:#98a2b3; --line:#283140;
+          --accent:#6b9bff; --warn:#f97066; --ok:#6b9bff; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text);
+       font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { padding:20px 24px; border-bottom:1px solid var(--line); background:var(--card); }
+header h1 { margin:0; font-size:20px; }
+header p { margin:4px 0 0; color:var(--muted); font-size:13px; }
+main { display:grid; grid-template-columns:300px 1fr; gap:20px; padding:20px 24px; max-width:1200px; margin:0 auto; }
+@media (max-width:800px) { main { grid-template-columns:1fr; } }
+#presets { display:flex; flex-direction:column; gap:10px; }
+.card { text-align:left; background:var(--card); color:var(--text); border:1px solid var(--line);
+        border-radius:12px; padding:12px 14px; cursor:pointer; font:inherit; }
+.card strong { display:block; margin-bottom:2px; }
+.card span { color:var(--muted); font-size:13px; }
+.card:hover, .card.on { border-color:var(--accent); }
+.panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; }
+#result h2 { margin:0 0 14px; font-size:17px; }
+.empty { color:var(--muted); }
+.bar { display:grid; grid-template-columns:200px 1fr 90px; gap:10px; align-items:center; margin:6px 0; font-size:13px; }
+.track { background:var(--line); border-radius:6px; height:14px; overflow:hidden; }
+.fill { height:100%; background:var(--ok); border-radius:6px; }
+.fill.warn { background:var(--warn); }
+.bar .val { text-align:right; font-variant-numeric:tabular-nums; }
+.scroll { overflow-x:auto; margin-top:16px; }
+table { border-collapse:collapse; width:100%; font-size:13px; }
+th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap; }
+th { color:var(--muted); font-weight:600; }
+td.num { text-align:right; font-variant-numeric:tabular-nums; }
+.ask { display:flex; gap:8px; margin-top:16px; }
+.ask input { flex:1; padding:10px 12px; border:1px solid var(--line); border-radius:8px;
+             background:var(--bg); color:var(--text); font:inherit; }
+.ask button { padding:10px 16px; border:0; border-radius:8px; background:var(--accent); color:#fff; font:inherit; }
+.ask :disabled { opacity:.5; cursor:not-allowed; }
+.note { color:var(--muted); font-size:12px; margin-top:6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Satın Alma Karar Destek Paneli</h1>
+  <p>Kurgusal veri · salt-okunur veritabanı rolü ile çalışır</p>
+</header>
+<main>
+  <nav id="presets"></nav>
+  <section>
+    <div class="panel" id="result"><p class="empty">Soldan bir soru seçin.</p></div>
+    <div class="panel ask">
+      <input disabled placeholder="Serbest soru sorun… (Claude API bağlandığında açılacak)">
+      <button disabled>Sor</button>
+    </div>
+    <p class="note">Serbest soru kutusu şu an kapalı: Claude API bağlı değil.</p>
+  </section>
+</main>
+<script>
+// id -> [etiket sütunu, değer sütunu, birim]
+const CHART = { budget:[0,4,'%'], cement:[0,1,'TL'], top_suppliers:[0,1,'TL'], monthly:[0,1,'TL'] };
+const $ = s => document.querySelector(s);
+const fmt = v => typeof v === 'number' ? v.toLocaleString('tr-TR') : String(v ?? '');
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+
+async function api(path) {
+  const r = await fetch(path);
+  if (!r.ok) throw new Error((await r.json()).detail || r.status);
+  return r.json();
+}
+
+function render(id, d) {
+  const out = $('#result');
+  out.replaceChildren(el('h2', '', d.title));
+  const cfg = CHART[id];
+  if (cfg) {
+    const max = Math.max(...d.rows.map(r => r[cfg[1]]));
+    d.rows.forEach(r => {
+      const row = el('div', 'bar');
+      const fill = el('div', 'fill' + (id === 'budget' && r[cfg[1]] > 100 ? ' warn' : ''));
+      fill.style.width = (100 * r[cfg[1]] / max) + '%';
+      const track = el('div', 'track'); track.append(fill);
+      row.append(el('span', '', r[cfg[0]]), track, el('span', 'val', fmt(r[cfg[1]]) + ' ' + cfg[2]));
+      out.append(row);
+    });
+  }
+  const table = el('table'), head = el('tr');
+  d.columns.forEach(c => head.append(el('th', '', c)));
+  table.append(head);
+  d.rows.forEach(r => {
+    const tr = el('tr');
+    r.forEach(v => tr.append(el('td', typeof v === 'number' ? 'num' : '', fmt(v))));
+    table.append(tr);
+  });
+  const wrap = el('div', 'scroll'); wrap.append(table); out.append(wrap);
+  if (d.truncated) out.append(el('p', 'note', 'Sonuç ilk 100 satırla sınırlandı.'));
+}
+
+async function load(id, btn) {
+  document.querySelectorAll('.card').forEach(c => c.classList.toggle('on', c === btn));
+  $('#result').textContent = 'Yükleniyor…';
+  try { render(id, await api('/api/presets/' + id)); }
+  catch (e) { $('#result').textContent = 'Hata: ' + e.message; }
+}
+
+(async () => {
+  const nav = $('#presets');
+  (await api('/api/presets')).forEach(p => {
+    const b = el('button', 'card');
+    b.append(el('strong', '', p.title), el('span', '', p.description));
+    b.onclick = () => load(p.id, b);
+    nav.append(b);
+  });
+})();
+</script>
+</body>
+</html>

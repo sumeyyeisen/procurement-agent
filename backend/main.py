@@ -28,3 +28,14 @@ def run_preset(preset_id: str):
     if "error" in result:
         raise HTTPException(status_code=500, detail=result["error"])
     return {"title": preset["title"], **result}
+
+
+# Statik arayüz: API rotalarından SONRA bağlanmalı
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+
+app.mount(
+    "/",
+    StaticFiles(directory=Path(__file__).resolve().parent.parent / "frontend", html=True),
+    name="frontend",
+)
