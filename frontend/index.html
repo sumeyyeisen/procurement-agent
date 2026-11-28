@@ -65,6 +65,11 @@ td.num { text-align:right; font-variant-numeric:tabular-nums; }
 <script>
 // id -> [etiket sütunu, değer sütunu, birim]
 const CHART = { budget:[0,4,'%'], cement:[0,1,'TL'], top_suppliers:[0,1,'TL'], monthly:[0,1,'TL'] };
+const LABELS = { proje:'Proje', durum:'Durum', butce:'Bütçe (TL)', harcanan:'Harcanan (TL)',
+  yuzde:'Bütçe kullanımı (%)', tedarikci:'Tedarikçi', ort_fiyat:'Ort. fiyat (TL)',
+  ort_teslim_gun:'Ort. teslim (gün)', teklif_sayisi:'Teklif sayısı', toplam_harcama:'Toplam harcama (TL)',
+  fatura_sayisi:'Fatura sayısı', ay:'Ay', toplam:'Toplam (TL)', malzeme:'Malzeme',
+  birim_fiyat:'Birim fiyat (TL)', teslim_gun:'Teslim (gün)', tarih:'Tarih' };
 const $ = s => document.querySelector(s);
 const fmt = v => typeof v === 'number' ? v.toLocaleString('tr-TR') : String(v ?? '');
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
@@ -91,7 +96,7 @@ function render(id, d) {
     });
   }
   const table = el('table'), head = el('tr');
-  d.columns.forEach(c => head.append(el('th', '', c)));
+  d.columns.forEach(c => head.append(el('th', '', LABELS[c] || c)));
   table.append(head);
   d.rows.forEach(r => {
     const tr = el('tr');

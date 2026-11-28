@@ -59,6 +59,26 @@ MATERIALS = [
 SPECIAL = {("Uludağ Çimento Ticaret", "Çimento"): 0.86}
 
 
+# Her tedarikçinin gerçekten sattığı malzemeler
+SUPPLIES = {
+    "Marmara Yapı Malzemeleri": {"Çimento", "İnşaat Demiri Ø12", "Tuğla", "Kum", "Alçı Sıva",
+                                 "Seramik", "Alçıpan Levha", "İç Cephe Boyası 15L"},
+    "Uludağ Çimento Ticaret": {"Çimento", "Kum", "Hazır Beton", "Tuğla"},
+    "Anadolu Demir Çelik": {"İnşaat Demiri Ø12"},
+    "Ege İnşaat Tedarik": {"Çimento", "Hazır Beton", "İnşaat Demiri Ø12", "Tuğla", "Kum", "Kereste",
+                           "Alçı Sıva", "Seramik", "Alçıpan Levha", "Çift Cam", "NYM Kablo 3x2.5",
+                           "PPR Boru", "XPS Yalıtım Levhası"},
+    "Yıldız Hırdavat": {"Alçıpan Levha", "İç Cephe Boyası 15L", "NYM Kablo 3x2.5", "PPR Boru"},
+    "Kuzey Boya ve Kimya": {"İç Cephe Boyası 15L", "Alçı Sıva"},
+    "Başkent Elektrik Malzemeleri": {"NYM Kablo 3x2.5"},
+    "Doğu Tesisat Sanayi": {"PPR Boru", "XPS Yalıtım Levhası"},
+    "Akdeniz Seramik": {"Seramik", "Çift Cam"},
+    "Sağlam Beton A.Ş.": {"Hazır Beton", "Çimento", "Kum"},
+    "Mavi Yalıtım": {"XPS Yalıtım Levhası", "Çift Cam"},
+    "Öz Kereste": {"Kereste"},
+}
+
+
 def noisy(value):
     return round(value * random.uniform(0.96, 1.07), 2)
 
@@ -94,8 +114,11 @@ def main():
         # --- Teklifler: her proje için 8 malzeme, her malzemeye 3-4 tedarikçi ---
         quotes = []
         for pname, _c, _b, start, _s, end, _r in PROJECTS:
-            for mname, cat, _u, base, qmin, qmax in random.sample(MATERIALS, k=8):
-                candidates = [s for s in SUPPLIERS if cat in s[5]]
+            cement = next(m for m in MATERIALS if m[0] == "Çimento")
+            others = [m for m in MATERIALS if m is not cement]
+            picked = random.sample(others, k=6) + [cement, cement]
+            for mname, cat, _u, base, qmin, qmax in picked:
+                candidates = [s for s in SUPPLIERS if mname in SUPPLIES[s[0]]]
                 chosen = random.sample(candidates, k=min(len(candidates), random.randint(3, 4)))
                 group_date = start + timedelta(days=random.randint(0, max(1, (end - start).days - 10)))
                 qty = round(random.uniform(qmin, qmax), 2)
@@ -127,7 +150,7 @@ def main():
             target, spent, span = budget * ratio, 0.0, (end - start).days
             while spent < target:
                 mname, cat, _u, base, qmin, qmax = random.choice(MATERIALS)
-                sname, _sc, _rt, factor, _d, _cats = random.choice([s for s in SUPPLIERS if cat in s[5]])
+                sname, _sc, _rt, factor, _d, _cats = random.choice([s for s in SUPPLIERS if mname in SUPPLIES[s[0]]])
                 amount = noisy(base * factor * SPECIAL.get((sname, mname), 1.0) * random.uniform(qmin, qmax) / 4)
                 amount = min(amount, round(target - spent, 2))
                 if amount < 1000:
