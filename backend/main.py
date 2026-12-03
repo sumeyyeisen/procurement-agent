@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 
 from db import run_query
 from queries import PRESETS
+from report import build_report
 
 app = FastAPI(title="Procurement Agent API")
 
@@ -28,6 +29,14 @@ def run_preset(preset_id: str):
     if "error" in result:
         raise HTTPException(status_code=500, detail=result["error"])
     return {"title": preset["title"], **result}
+
+
+@app.get("/api/report")
+def weekly_report():
+    try:
+        return build_report()
+    except RuntimeError as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
 
 
 # Statik arayüz: API rotalarından SONRA bağlanmalı

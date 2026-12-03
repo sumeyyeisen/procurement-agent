@@ -90,7 +90,7 @@ frontend/           Web paneli
 - [x] Güvenli sorgu katmanı ve denetim günlüğü
 - [x] Web paneli ve hazır sorular
 - [ ] Claude tool use ile serbest metin soruları
-- [ ] Haftalık yönetici raporu
+- [x] Haftalık yönetici raporu (kural tabanlı, `/report.html`)
 - [x] Otomatik testler (sorgu doğrulayıcı ve veritabanı yetkileri)
 
 ## Geliştirme süreci
@@ -104,4 +104,4 @@ pip install -r requirements-dev.txt
 pytest -v          # entegrasyon testleri için önce: docker compose up -d
 ```
 
-22 test: birim testleri sorgu doğrulayıcıyı, entegrasyon testleri satır sınırını, zaman aşımını, denetim günlüğünü ve **doğrulayıcı atlatılsa bile veritabanının yazmayı engellediğini** kontrol eder. Testler sırasında `SELECT ... INTO` ile tablo oluşturmanın doğrulayıcıdan geçtiği fark edilip kapatıldı.
+23 test: birim testleri sorgu doğrulayıcıyı, entegrasyon testleri satır sınırını, zaman aşımını, denetim günlüğünü ve **doğrulayıcı atlatılsa bile veritabanının yazmayı engellediğini** kontrol eder. Testler sırasında `SELECT ... INTO` ile tablo oluşturmanın doğrulayıcıdan geçtiği fark edilip kapatıldı.

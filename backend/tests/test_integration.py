@@ -75,3 +75,14 @@ def test_database_blocks_writes_even_if_validator_is_bypassed():
             conn.execute("DELETE FROM expenses")
         with pytest.raises(psycopg.errors.InsufficientPrivilege):
             conn.execute("INSERT INTO suppliers (name, city) VALUES ('x', 'y')")
+
+
+def test_weekly_report_flags_over_budget_projects():
+    from report import build_report
+
+    report = build_report()
+    names = {r["proje"]: r["yuzde"] for r in report["risk"]}
+    assert names["İzmir Ofis Kampüsü"] > 100
+    assert names["Antalya Otel Yenileme"] > 100
+    assert "Ankara Lojistik Deposu" not in names     # tamamlanmış proje risk sayılmaz
+    assert any("İzmir Ofis Kampüsü bütçeyi" in s for s in report["insights"])
