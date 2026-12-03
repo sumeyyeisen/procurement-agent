@@ -91,8 +91,17 @@ frontend/           Web paneli
 - [x] Web paneli ve hazır sorular
 - [ ] Claude tool use ile serbest metin soruları
 - [ ] Haftalık yönetici raporu
-- [ ] Otomatik testler (sorgu doğrulayıcı)
+- [x] Otomatik testler (sorgu doğrulayıcı ve veritabanı yetkileri)
 
 ## Geliştirme süreci
 
 Bu proje Claude ile birlikte, adım adım geliştirildi. Mimari kararlar (rol ve yetki modeli, katmanlı koruma, veri tasarımı) üzerinde tartışarak ilerledim ve güvenlik iddialarının her birini gerçek komutlarla test ettim.
+## Testler
+
+```bash
+cd backend
+pip install -r requirements-dev.txt
+pytest -v          # entegrasyon testleri için önce: docker compose up -d
+```
+
+22 test: birim testleri sorgu doğrulayıcıyı, entegrasyon testleri satır sınırını, zaman aşımını, denetim günlüğünü ve **doğrulayıcı atlatılsa bile veritabanının yazmayı engellediğini** kontrol eder. Testler sırasında `SELECT ... INTO` ile tablo oluşturmanın doğrulayıcıdan geçtiği fark edilip kapatıldı.

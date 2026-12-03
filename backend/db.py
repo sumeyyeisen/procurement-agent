@@ -16,7 +16,7 @@ load_dotenv(ROOT / ".env")
 MAX_ROWS = 100
 LOG_FILE = ROOT / "logs" / "queries.jsonl"
 FORBIDDEN = re.compile(
-    r"\b(insert|update|delete|drop|alter|create|truncate|grant|revoke|copy)\b", re.I
+    r"\b(insert|update|delete|drop|alter|create|truncate|grant|revoke|copy|into)\b", re.I
 )
 
 
