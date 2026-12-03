@@ -49,7 +49,7 @@ def build_report() -> dict:
         if r["yuzde"] > 100:
             fazla = r["harcanan"] - r["butce"]
             insights.append(
-                f"{r['proje']} bütçeyi %{round(r['yuzde'] - 100, 1)} aştı ({tl(fazla)} TL fazla harcama).")
+                f"{r['proje']} bütçeyi %{r['yuzde'] - 100:g} aştı ({tl(fazla)} TL fazla harcama).")
         else:
             insights.append(
                 f"{r['proje']} bütçenin %{r['yuzde']}'ini kullandı, aşım riski var.")

@@ -10,6 +10,10 @@ Satın alma ve şantiye maliyeti verilerini güvenli biçimde sorgulayan karar d
 |---|---|---|
 | ![Bütçe](docs/screenshots/budget.png) | ![Çimento](docs/screenshots/cement.png) | ![Bekleyen](docs/screenshots/pending.png) |
 
+**Haftalık rapor** (`/report.html`): bütçe riski, en çok harcama yapılan tedarikçiler ve karar bekleyen teklifler tek sayfada; SQL ve kural tabanlı cümlelerle üretilir, yapay zekâ kullanmaz. Yazdırılabilir.
+
+![Haftalık rapor](docs/screenshots/report.png)
+
 Verideki hikâyeler bilinçli kurgulandı: İzmir ve Antalya projeleri bütçeyi aşıyor; Uludağ Çimento en ucuz ama en yavaş, Sağlam Beton en pahalı ama en hızlı tedarikçi. Bu, "en ucuz mu en hızlı mı?" gibi gerçek bir karar ikilemi yaratır.
 
 ## Mimari
