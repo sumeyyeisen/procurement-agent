@@ -117,13 +117,11 @@ Son çalıştırma: **6 sorudan 6'sı doğru.** Bu bir kalite garantisi değil, 
 - Kontrol, doğru değerin cevapta geçip geçmediğine bakar; yorumun doğruluğunu ölçmez.
 - Cevapsız soru kontrolü anahtar kelimeye dayanır.
 
-## Bilinen sınırlamalar
+## Kapsam ve güvenlik notları
 
-- `/api/ask` için kimlik doğrulama yok; yalnızca istek sınırı var (dakikada 5, günde 50 soru, bellek içi, sunucu yeniden başlayınca sıfırlanır). İnternete açılacaksa kimlik doğrulama ve paylaşılan bir sınırlayıcı (ör. Redis) eklenmelidir.
-- Sorgu doğrulayıcı kural tabanlıdır ve zararsız bazı sorguları da reddedebilir (ör. metin değeri olarak `update`). Kural tabanlı kontrol kusursuz olamaz; asıl güvenlik garantisi veritabanı yetkilerindedir (`agent_ro` rolü).
-- Dil modeli sayıları yanlış söyleyebilir. Bu yüzden her cevapla birlikte kullanılan SQL ve gerçek satır sayısı gösterilir, tüm sorgular denetim günlüğüne yazılır.
-- Agent'ın şema bilgisi `agent.py` içinde elle yazılıdır; şema değişirse güncellenmelidir.
-- Canlı agent testi yalnızca bir soruyu ve tek bir anahtar kelimeyi kontrol eder; cevap kalitesi elle değerlendirilmiştir.
+- Proje yerelde çalışmak üzere tasarlandı. `/api/ask` ucunda kimlik doğrulama yok, yalnızca istek sınırı var (dakikada 5, günde 50 soru); internete açılacaksa kimlik doğrulama eklenmelidir.
+- Sorgu doğrulayıcı kural tabanlıdır ve kusursuz olamaz; asıl güvenlik garantisi veritabanı yetkilerindedir (`agent_ro` rolü).
+- Dil modeli sayıları yanlış söyleyebilir; bu yüzden her cevapla birlikte kullanılan SQL ve gerçek satır sayısı gösterilir.
 
 ## Yol haritası
 
@@ -136,4 +134,4 @@ Son çalıştırma: **6 sorudan 6'sı doğru.** Bu bir kalite garantisi değil, 
 
 ## Geliştirme süreci
 
-Bu proje Claude ile birlikte, adım adım geliştirildi. Mimari kararlar (rol ve yetki modeli, katmanlı koruma, veri tasarımı) üzerinde tartışarak ilerledim ve güvenlik iddialarının her birini gerçek komutlarla test ettim.
+Proje Claude ile eşli programlama yapılarak geliştirildi. Çalıştırma, test ve doğrulama bana ait: her güvenlik iddiasını kendi çalıştırdığım komutlarla sınadım, karşılaştığım hataları (port çakışması, yanlış ortam değişkeni adı, doğrulayıcıdaki `SELECT ... INTO` açığı) ayıkladım.
