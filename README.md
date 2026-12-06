@@ -96,7 +96,7 @@ pip install -r requirements-dev.txt
 pytest -v          # entegrasyon testleri için önce: docker compose up -d
 ```
 
-27 test: birim testleri sorgu doğrulayıcıyı, entegrasyon testleri satır sınırını, zaman aşımını, denetim günlüğünü ve **doğrulayıcı atlatılsa bile veritabanının yazmayı engellediğini** kontrol eder. Testler sırasında `SELECT ... INTO` ile tablo oluşturmanın doğrulayıcıdan geçtiği fark edilip kapatıldı.
+28 test: birim testleri sorgu doğrulayıcıyı, entegrasyon testleri satır sınırını, zaman aşımını, denetim günlüğünü ve **doğrulayıcı atlatılsa bile veritabanının yazmayı engellediğini** kontrol eder. Testler sırasında `SELECT ... INTO` ile tablo oluşturmanın doğrulayıcıdan geçtiği fark edilip kapatıldı.
 
 ## Yol haritası
 
