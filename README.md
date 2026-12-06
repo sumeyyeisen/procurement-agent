@@ -10,6 +10,10 @@ Satın alma ve şantiye maliyeti verilerini güvenli biçimde sorgulayan karar d
 |---|---|---|
 | ![Bütçe](docs/screenshots/budget.png) | ![Çimento](docs/screenshots/cement.png) | ![Bekleyen](docs/screenshots/pending.png) |
 
+**Claude agent:** serbest metinle soru sorulur; agent salt-okunur SQL yazar, cevapla birlikte kullandığı sorgu ve gerçek satır sayısı gösterilir.
+
+![Claude agent](docs/screenshots/agent.png)
+
 **Haftalık rapor** (`/report.html`): bütçe riski, en çok harcama yapılan tedarikçiler ve karar bekleyen teklifler tek sayfada; SQL ve kural tabanlı cümlelerle üretilir, yapay zekâ kullanmaz. Yazdırılabilir.
 
 ![Haftalık rapor](docs/screenshots/report.png)
