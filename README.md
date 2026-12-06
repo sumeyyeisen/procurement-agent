@@ -6,9 +6,11 @@ Satın alma ve şantiye maliyeti verilerini güvenli biçimde sorgulayan karar d
 
 ## Ekran görüntüleri
 
-| Bütçe durumu | Çimento: fiyat ve teslimat | Bekleyen teklifler |
-|---|---|---|
-| ![Bütçe](docs/screenshots/budget.png) | ![Çimento](docs/screenshots/cement.png) | ![Bekleyen](docs/screenshots/pending.png) |
+![Panel](docs/screenshots/budget.png)
+
+| Çimento: fiyat ve teslimat | Bekleyen teklifler |
+|---|---|
+| ![Çimento](docs/screenshots/cement.png) | ![Bekleyen](docs/screenshots/pending.png) |
 
 **Claude agent:** serbest metinle soru sorulur; agent salt-okunur SQL yazar, cevapla birlikte kullandığı sorgu ve gerçek satır sayısı gösterilir.
 
@@ -52,7 +54,7 @@ Bir dil modeli yanlış anlayabilir veya kandırılabilir. Bu yüzden "agent'a D
 
 ## Teknolojiler
 
-Python · FastAPI · PostgreSQL 16 · Docker Compose · psycopg 3 · düz HTML/JS (bağımlılıksız panel)
+Python · FastAPI · PostgreSQL 16 · Docker Compose · psycopg 3 · Anthropic SDK · düz HTML/CSS/JS (framework'süz panel; yazı tipleri Google Fonts'tan yüklenir)
 
 ## Kurulum
 
