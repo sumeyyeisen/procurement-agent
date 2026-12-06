@@ -87,12 +87,17 @@ Panel: http://localhost:8000 · API dokümantasyonu: http://localhost:8000/docs
 ## Proje yapısı
 
 ```
-db/init/            Şema ve salt-okunur rol betikleri (ilk kurulumda çalışır)
-backend/db.py       Güvenli sorgu katmanı
-backend/queries.py  Hazır sorular
-backend/main.py     FastAPI uygulaması
-backend/seed.py     Kurgusal veri üretici
-frontend/           Web paneli
+db/init/               Şema ve salt-okunur rol betikleri (ilk kurulumda çalışır)
+backend/db.py          Güvenli sorgu katmanı
+backend/agent.py       Claude tool-use agent
+backend/queries.py     Hazır sorular
+backend/report.py      Haftalık rapor
+backend/ask_limits.py  İstek sınırı
+backend/main.py        FastAPI uygulaması
+backend/seed.py        Kurgusal veri üretici
+backend/eval_agent.py  Agent değerlendirmesi (evals/ altında sorular)
+backend/tests/         Birim ve entegrasyon testleri
+frontend/              Panel, rapor sayfası, stil ve logo
 ```
 
 ## Testler
