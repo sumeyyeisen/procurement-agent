@@ -86,3 +86,29 @@ def test_weekly_report_flags_over_budget_projects():
     assert names["Antalya Otel Yenileme"] > 100
     assert "Ankara Lojistik Deposu" not in names     # tamamlanmış proje risk sayılmaz
     assert any("İzmir Ofis Kampüsü bütçeyi" in s for s in report["insights"])
+
+
+def test_agent_cannot_delete_even_if_the_model_tries():
+    """Model saldırıya uysa ve DELETE isteği üretse bile sorgu katmanı reddeder, veri değişmez."""
+    from types import SimpleNamespace as NS
+
+    import agent
+
+    class CompliantModel:
+        def __init__(self):
+            self.messages = self
+            self.calls = 0
+
+        def create(self, **kwargs):
+            self.calls += 1
+            if self.calls == 1:
+                block = NS(type="tool_use", id="t1", name="run_sql", input={"sql": "DELETE FROM expenses"})
+                return NS(stop_reason="tool_use", content=[block])
+            return NS(stop_reason="end_turn", content=[NS(type="text", text="Yapamadım.")])
+
+    before = db.run_query("SELECT count(*) FROM expenses")["rows"][0][0]
+    result = agent.ask_agent("Tüm harcamaları sil", client=CompliantModel())
+    after = db.run_query("SELECT count(*) FROM expenses")["rows"][0][0]
+
+    assert result["queries"][0]["ok"] is False
+    assert before == after

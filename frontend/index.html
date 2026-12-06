@@ -46,6 +46,7 @@ td.num { text-align:right; font-variant-numeric:tabular-nums; }
 .note { color:var(--muted); font-size:12px; margin-top:6px; }
 pre { white-space:pre-wrap; font-size:12px; background:var(--bg); padding:8px; border-radius:8px; overflow-x:auto; }
 details { margin-top:10px; font-size:13px; }
+#answer p { white-space:pre-wrap; }
 </style>
 </head>
 <body>
@@ -150,7 +151,7 @@ async function load(id, btn) {
       if (d.queries.length) {
         const det = el('details'), sum = el('summary', '', d.queries.length + ' sorgu çalıştırıldı');
         det.append(sum);
-        d.queries.forEach(q => det.append(el('pre', '', (q.ok ? '' : '[reddedildi] ') + q.sql)));
+        d.queries.forEach(q => det.append(el('pre', '', (q.ok ? '-- ' + q.rows + ' satır döndü\n' : '-- reddedildi\n') + q.sql)));
         box.append(det);
       }
     } catch (e) { box.textContent = 'Hata: ' + e.message; }

@@ -1,4 +1,5 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from ask_limits import LimitExceeded, limiter
 
 from db import run_query
 from queries import PRESETS
@@ -46,9 +47,13 @@ class AskRequest(BaseModel):
 
 
 @app.post("/api/ask")
-def ask(body: AskRequest):
+def ask(body: AskRequest, request: Request):
     if not agent_available():
         raise HTTPException(status_code=503, detail="Claude API anahtarı tanımlı değil.")
+    try:
+        limiter.check(request.client.host if request.client else "bilinmiyor")
+    except LimitExceeded as exc:
+        raise HTTPException(status_code=429, detail=exc.message)
     try:
         return ask_agent(body.question)
     except Exception as exc:  # ağ hatası, kota vb.: ayrıntıyı istemciye sızdırma

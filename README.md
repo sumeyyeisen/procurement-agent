@@ -2,7 +2,7 @@
 
 Satın alma ve şantiye maliyeti verilerini güvenli biçimde sorgulayan karar destek paneli. Claude ile AI agent katmanı için tasarlanmış bir altyapı: **salt-okunur veritabanı rolü**, **doğrulamalı sorgu katmanı** ve **denetim günlüğü** hazır.
 
-> **Durum:** Panel ve güvenlik altyapısı çalışıyor. Serbest metinle soru soran Claude agent katmanı (tool use) yazıldı ve sahte istemciyle test edildi; canlı Claude çağrısı için API anahtarı gerekir. Veriler tamamen kurgusaldır.
+> **Durum:** Panel ve güvenlik altyapısı çalışıyor. Serbest metinle soru soran Claude agent katmanı (tool use) çalışıyor; her cevapla birlikte kullanılan SQL gösterilir. Veriler tamamen kurgusaldır.
 
 ## Ekran görüntüleri
 
@@ -24,11 +24,11 @@ flowchart LR
     F --> A[FastAPI]
     A --> Q[Sorgu katmanı<br/>doğrulama · satır sınırı · log]
     Q -->|agent_ro<br/>salt-okunur| D[(PostgreSQL 16)]
-    A -.->|planlanan| C[Claude API<br/>tool use]
-    C -.-> Q
+    A --> C[Claude API<br/>tool use]
+    C --> Q
 ```
 
-Claude eklendiğinde SQL'i kendisi çalıştırmayacak: sadece "şu sorguyu çalıştır" isteği üretecek, bu isteği **sorgu katmanı** doğrulayıp çalıştıracak. Veritabanına erişen tek nokta burası.
+Claude SQL'i kendisi çalıştırmaz: sadece "şu sorguyu çalıştır" isteği üretir, bu isteği **sorgu katmanı** doğrulayıp çalıştırır. Veritabanına erişen tek nokta burası.
 
 ## Güvenlik modeli
 
@@ -59,6 +59,7 @@ cd procurement-agent
 # 1) Ortam değişkenleri
 cp .env.example .env
 # .env içinde iki şifreyi doldurun, örn: openssl rand -hex 16
+# Serbest soru kutusu için ANTHROPIC_API_KEY ekleyin (isteğe bağlı; anahtarsız panel ve rapor çalışır)
 
 # 2) Veritabanı (tablolar ve salt-okunur rol otomatik oluşur)
 docker compose up -d
@@ -96,14 +97,22 @@ pip install -r requirements-dev.txt
 pytest -v          # entegrasyon testleri için önce: docker compose up -d
 ```
 
-28 test: birim testleri sorgu doğrulayıcıyı, entegrasyon testleri satır sınırını, zaman aşımını, denetim günlüğünü ve **doğrulayıcı atlatılsa bile veritabanının yazmayı engellediğini** kontrol eder. Testler sırasında `SELECT ... INTO` ile tablo oluşturmanın doğrulayıcıdan geçtiği fark edilip kapatıldı.
+33 test: birim testleri sorgu doğrulayıcıyı, entegrasyon testleri satır sınırını, zaman aşımını, denetim günlüğünü ve **doğrulayıcı atlatılsa bile veritabanının yazmayı engellediğini** kontrol eder. Testler sırasında `SELECT ... INTO` ile tablo oluşturmanın doğrulayıcıdan geçtiği fark edilip kapatıldı.
+
+## Bilinen sınırlamalar
+
+- `/api/ask` için kimlik doğrulama yok; yalnızca istek sınırı var (dakikada 5, günde 50 soru, bellek içi, sunucu yeniden başlayınca sıfırlanır). İnternete açılacaksa kimlik doğrulama ve paylaşılan bir sınırlayıcı (ör. Redis) eklenmelidir.
+- Sorgu doğrulayıcı kural tabanlıdır ve zararsız bazı sorguları da reddedebilir (ör. metin değeri olarak `update`). Kural tabanlı kontrol kusursuz olamaz; asıl güvenlik garantisi veritabanı yetkilerindedir (`agent_ro` rolü).
+- Dil modeli sayıları yanlış söyleyebilir. Bu yüzden her cevapla birlikte kullanılan SQL ve gerçek satır sayısı gösterilir, tüm sorgular denetim günlüğüne yazılır.
+- Agent'ın şema bilgisi `agent.py` içinde elle yazılıdır; şema değişirse güncellenmelidir.
+- Canlı agent testi yalnızca bir soruyu ve tek bir anahtar kelimeyi kontrol eder; cevap kalitesi elle değerlendirilmiştir.
 
 ## Yol haritası
 
 - [x] Şema, kurgusal veri, salt-okunur rol
 - [x] Güvenli sorgu katmanı ve denetim günlüğü
 - [x] Web paneli ve hazır sorular
-- [x] Claude tool use agent katmanı (sahte istemciyle test edildi; canlı çalıştırma API anahtarı gerektirir)
+- [x] Claude tool use ile serbest metin soruları
 - [x] Haftalık yönetici raporu (kural tabanlı, `/report.html`)
 - [x] Otomatik testler (sorgu doğrulayıcı ve veritabanı yetkileri)
 
