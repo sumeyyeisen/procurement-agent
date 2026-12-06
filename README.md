@@ -6,19 +6,19 @@ Satın alma ve şantiye maliyeti verilerini güvenli biçimde sorgulayan karar d
 
 ## Ekran görüntüleri
 
-![Panel](docs/screenshots/budget.png?v=2)
+![Panel](docs/screenshots/budget.png?v=3)
 
 | Çimento: fiyat ve teslimat | Bekleyen teklifler |
 |---|---|
-| ![Çimento](docs/screenshots/cement.png?v=2) | ![Bekleyen](docs/screenshots/pending.png?v=2) |
+| ![Çimento](docs/screenshots/cement.png?v=3) | ![Bekleyen](docs/screenshots/pending.png?v=3) |
 
 **Claude agent:** serbest metinle soru sorulur; agent salt-okunur SQL yazar, cevapla birlikte kullandığı sorgu ve gerçek satır sayısı gösterilir.
 
-![Claude agent](docs/screenshots/agent.png?v=2)
+![Claude agent](docs/screenshots/agent.png?v=3)
 
 **Haftalık rapor** (`/report.html`): bütçe riski, en çok harcama yapılan tedarikçiler ve karar bekleyen teklifler tek sayfada; SQL ve kural tabanlı cümlelerle üretilir, yapay zekâ kullanmaz. Yazdırılabilir.
 
-![Haftalık rapor](docs/screenshots/report.png?v=2)
+![Haftalık rapor](docs/screenshots/report.png?v=3)
 
 Verideki hikâyeler bilinçli kurgulandı: İzmir ve Antalya projeleri bütçeyi aşıyor; Uludağ Çimento en ucuz ama en yavaş, Sağlam Beton en pahalı ama en hızlı tedarikçi. Bu, "en ucuz mu en hızlı mı?" gibi gerçek bir karar ikilemi yaratır.
 
