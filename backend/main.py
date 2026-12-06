@@ -3,13 +3,15 @@ from fastapi import FastAPI, HTTPException
 from db import run_query
 from queries import PRESETS
 from report import build_report
+from agent import agent_available, ask_agent
+from pydantic import BaseModel, Field
 
 app = FastAPI(title="Procurement Agent API")
 
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok"}
+    return {"status": "ok", "agent": agent_available()}
 
 
 @app.get("/api/presets")
@@ -37,6 +39,20 @@ def weekly_report():
         return build_report()
     except RuntimeError as exc:
         raise HTTPException(status_code=500, detail=str(exc))
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=3, max_length=500)
+
+
+@app.post("/api/ask")
+def ask(body: AskRequest):
+    if not agent_available():
+        raise HTTPException(status_code=503, detail="Claude API anahtarı tanımlı değil.")
+    try:
+        return ask_agent(body.question)
+    except Exception as exc:  # ağ hatası, kota vb.: ayrıntıyı istemciye sızdırma
+        raise HTTPException(status_code=502, detail=f"Agent hatası: {type(exc).__name__}")
 
 
 # Statik arayüz: API rotalarından SONRA bağlanmalı

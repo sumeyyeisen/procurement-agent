@@ -44,6 +44,8 @@ td.num { text-align:right; font-variant-numeric:tabular-nums; }
 .ask button { padding:10px 16px; border:0; border-radius:8px; background:var(--accent); color:#fff; font:inherit; }
 .ask :disabled { opacity:.5; cursor:not-allowed; }
 .note { color:var(--muted); font-size:12px; margin-top:6px; }
+pre { white-space:pre-wrap; font-size:12px; background:var(--bg); padding:8px; border-radius:8px; overflow-x:auto; }
+details { margin-top:10px; font-size:13px; }
 </style>
 </head>
 <body>
@@ -56,10 +58,11 @@ td.num { text-align:right; font-variant-numeric:tabular-nums; }
   <section>
     <div class="panel" id="result"><p class="empty">Soldan bir soru seçin.</p></div>
     <div class="panel ask">
-      <input disabled placeholder="Serbest soru sorun… (Claude API bağlandığında açılacak)">
-      <button disabled>Sor</button>
+      <input id="q" disabled maxlength="500" placeholder="Serbest soru sorun… (Claude API bağlı değil)">
+      <button id="ask-btn" disabled>Sor</button>
     </div>
-    <p class="note">Serbest soru kutusu şu an kapalı: Claude API bağlı değil.</p>
+    <p class="note" id="ask-note">Serbest soru kutusu şu an kapalı: Claude API bağlı değil.</p>
+    <div class="panel" id="answer" hidden></div>
   </section>
 </main>
 <script>
@@ -122,6 +125,39 @@ async function load(id, btn) {
     b.onclick = () => load(p.id, b);
     nav.append(b);
   });
+})();
+
+(async () => {
+  let health;
+  try { health = await api('/api/health'); } catch { return; }
+  if (!health.agent) return;
+  const input = $('#q'), btn = $('#ask-btn'), box = $('#answer');
+  input.disabled = btn.disabled = false;
+  input.placeholder = 'Serbest soru sorun… örn: Hangi projeler bütçeyi aştı?';
+  $('#ask-note').textContent = 'Yanıtı Claude üretir; veriye yalnızca salt-okunur sorgularla erişir. Kullanılan SQL altta gösterilir.';
+
+  async function ask() {
+    const question = input.value.trim();
+    if (question.length < 3) return;
+    btn.disabled = true;
+    box.hidden = false;
+    box.textContent = 'Düşünüyor…';
+    try {
+      const r = await fetch('/api/ask', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ question }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'İstek geçersiz');
+      box.replaceChildren(el('p', '', d.answer));
+      if (d.queries.length) {
+        const det = el('details'), sum = el('summary', '', d.queries.length + ' sorgu çalıştırıldı');
+        det.append(sum);
+        d.queries.forEach(q => det.append(el('pre', '', (q.ok ? '' : '[reddedildi] ') + q.sql)));
+        box.append(det);
+      }
+    } catch (e) { box.textContent = 'Hata: ' + e.message; }
+    btn.disabled = false;
+  }
+  btn.onclick = ask;
+  input.onkeydown = e => { if (e.key === 'Enter') ask(); };
 })();
 </script>
 </body>

@@ -2,7 +2,7 @@
 
 Satın alma ve şantiye maliyeti verilerini güvenli biçimde sorgulayan karar destek paneli. Claude ile AI agent katmanı için tasarlanmış bir altyapı: **salt-okunur veritabanı rolü**, **doğrulamalı sorgu katmanı** ve **denetim günlüğü** hazır.
 
-> **Durum:** Panel ve güvenlik altyapısı çalışıyor. Serbest metinle soru soran Claude agent katmanı (tool use) bir sonraki adım. Veriler tamamen kurgusaldır.
+> **Durum:** Panel ve güvenlik altyapısı çalışıyor. Serbest metinle soru soran Claude agent katmanı (tool use) yazıldı ve sahte istemciyle test edildi; canlı Claude çağrısı için API anahtarı gerekir. Veriler tamamen kurgusaldır.
 
 ## Ekran görüntüleri
 
@@ -96,14 +96,14 @@ pip install -r requirements-dev.txt
 pytest -v          # entegrasyon testleri için önce: docker compose up -d
 ```
 
-23 test: birim testleri sorgu doğrulayıcıyı, entegrasyon testleri satır sınırını, zaman aşımını, denetim günlüğünü ve **doğrulayıcı atlatılsa bile veritabanının yazmayı engellediğini** kontrol eder. Testler sırasında `SELECT ... INTO` ile tablo oluşturmanın doğrulayıcıdan geçtiği fark edilip kapatıldı.
+27 test: birim testleri sorgu doğrulayıcıyı, entegrasyon testleri satır sınırını, zaman aşımını, denetim günlüğünü ve **doğrulayıcı atlatılsa bile veritabanının yazmayı engellediğini** kontrol eder. Testler sırasında `SELECT ... INTO` ile tablo oluşturmanın doğrulayıcıdan geçtiği fark edilip kapatıldı.
 
 ## Yol haritası
 
 - [x] Şema, kurgusal veri, salt-okunur rol
 - [x] Güvenli sorgu katmanı ve denetim günlüğü
 - [x] Web paneli ve hazır sorular
-- [ ] Claude tool use ile serbest metin soruları
+- [x] Claude tool use agent katmanı (sahte istemciyle test edildi; canlı çalıştırma API anahtarı gerektirir)
 - [x] Haftalık yönetici raporu (kural tabanlı, `/report.html`)
 - [x] Otomatik testler (sorgu doğrulayıcı ve veritabanı yetkileri)
 
