@@ -3,57 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Satın Alma Karar Destek Paneli</title>
-<style>
-:root { --bg:#f6f7f9; --card:#fff; --text:#1c2430; --muted:#667085; --line:#e4e7ec;
-        --accent:#2f6fed; --warn:#d92d20; --ok:#2f6fed; color-scheme: light dark; }
-@media (prefers-color-scheme: dark) {
-  :root { --bg:#0f141b; --card:#171e28; --text:#e7ebf0; --muted:#98a2b3; --line:#283140;
-          --accent:#6b9bff; --warn:#f97066; --ok:#6b9bff; }
-}
-* { box-sizing: border-box; }
-body { margin:0; background:var(--bg); color:var(--text);
-       font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-header { padding:20px 24px; border-bottom:1px solid var(--line); background:var(--card); }
-header h1 { margin:0; font-size:20px; }
-header p { margin:4px 0 0; color:var(--muted); font-size:13px; }
-main { display:grid; grid-template-columns:300px 1fr; gap:20px; padding:20px 24px; max-width:1200px; margin:0 auto; }
-@media (max-width:800px) { main { grid-template-columns:1fr; } }
-#presets { display:flex; flex-direction:column; gap:10px; }
-.card { text-align:left; background:var(--card); color:var(--text); border:1px solid var(--line);
-        border-radius:12px; padding:12px 14px; cursor:pointer; font:inherit; }
-.card strong { display:block; margin-bottom:2px; }
-.card span { color:var(--muted); font-size:13px; }
-.card:hover, .card.on { border-color:var(--accent); }
-.panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; }
-#result h2 { margin:0 0 14px; font-size:17px; }
-.empty { color:var(--muted); }
-.bar { display:grid; grid-template-columns:200px 1fr 90px; gap:10px; align-items:center; margin:6px 0; font-size:13px; }
-.track { background:var(--line); border-radius:6px; height:14px; overflow:hidden; }
-.fill { height:100%; background:var(--ok); border-radius:6px; }
-.fill.warn { background:var(--warn); }
-.bar .val { text-align:right; font-variant-numeric:tabular-nums; }
-.scroll { overflow-x:auto; margin-top:16px; }
-table { border-collapse:collapse; width:100%; font-size:13px; }
-th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap; }
-th { color:var(--muted); font-weight:600; }
-td.num { text-align:right; font-variant-numeric:tabular-nums; }
-.ask { display:flex; gap:8px; margin-top:16px; }
-.ask input { flex:1; padding:10px 12px; border:1px solid var(--line); border-radius:8px;
-             background:var(--bg); color:var(--text); font:inherit; }
-.ask button { padding:10px 16px; border:0; border-radius:8px; background:var(--accent); color:#fff; font:inherit; }
-.ask :disabled { opacity:.5; cursor:not-allowed; }
-.note { color:var(--muted); font-size:12px; margin-top:6px; }
-pre { white-space:pre-wrap; font-size:12px; background:var(--bg); padding:8px; border-radius:8px; overflow-x:auto; }
-details { margin-top:10px; font-size:13px; }
-#answer p { white-space:pre-wrap; }
-</style>
+<title>Şantiye Maliyet Paneli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <header>
-  <h1>Satın Alma Karar Destek Paneli</h1>
-  <p>Kurgusal veri · salt-okunur veritabanı rolü ile çalışır · <a href="/report.html">Haftalık rapor</a></p>
+  <h1 class="brand"><img class="logo" src="/logo.svg" alt="" width="40" height="40"><span>Şantiye Maliyet Paneli</span></h1>
+  <p>Kurgusal veri. Agent veriye yalnızca salt-okunur sorgularla erişir.</p>
+  <a class="toplink" href="/report.html">Haftalık rapor</a>
 </header>
+<section class="hero">
+  <div>
+    <h2>Bütçe nerede aşılıyor, hangi teklif mantıklı?</h2>
+    <p>Hangi proje bütçeyi aştı, hangi teklif daha mantıklı? Aşağıdan bir soru seçin ya da kendi sorunuzu yazın; agent yalnızca salt-okunur sorgularla cevaplar.</p>
+  </div>
+  <div class="hero-rings glass" id="rings" aria-label="Projelerin bütçe kullanımı"></div>
+  <svg class="defs" width="0" height="0" aria-hidden="true"><defs>
+    <linearGradient id="g-ok" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7FB5F5"/><stop offset="1" stop-color="#3E6FB8"/></linearGradient>
+    <linearGradient id="g-warn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB454"/><stop offset="1" stop-color="#FF4D3D"/></linearGradient>
+  </defs></svg>
+</section>
 <main>
   <nav id="presets"></nav>
   <section>
@@ -87,14 +60,18 @@ async function api(path) {
 function render(id, d) {
   const out = $('#result');
   out.replaceChildren(el('h2', '', d.title));
+  if (id === 'budget') out.append(el('p', 'note', 'Dikey çizgi bütçenin tamamını gösterir. Çizgiyi aşan şeritli bölüm bütçe aşımıdır.'));
   const cfg = CHART[id];
   if (cfg) {
-    const max = Math.max(...d.rows.map(r => r[cfg[1]]));
+    const isBudget = id === 'budget';
+    const max = isBudget ? Math.max(120, ...d.rows.map(r => r[cfg[1]])) : Math.max(...d.rows.map(r => r[cfg[1]]));
     d.rows.forEach(r => {
-      const row = el('div', 'bar');
-      const fill = el('div', 'fill' + (id === 'budget' && r[cfg[1]] > 100 ? ' warn' : ''));
-      fill.style.width = (100 * r[cfg[1]] / max) + '%';
+      const v = r[cfg[1]], row = el('div', 'bar');
+      const fill = el('div', 'fill' + (isBudget && v > 100 ? ' over' : ''));
+      fill.style.width = (100 * v / max) + '%';
+      if (isBudget && v > 100) fill.style.setProperty('--cut', (10000 / v) + '%');
       const track = el('div', 'track'); track.append(fill);
+      if (isBudget) { const m = el('i', 'limit'); m.style.left = (10000 / max) + '%'; track.append(m); }
       row.append(el('span', '', r[cfg[0]]), track, el('span', 'val', fmt(r[cfg[1]]) + ' ' + cfg[2]));
       out.append(row);
     });
@@ -159,6 +136,26 @@ async function load(id, btn) {
   }
   btn.onclick = ask;
   input.onkeydown = e => { if (e.key === 'Enter') ask(); };
+})();
+
+(async () => {
+  const box = $('#rings'), NS = 'http://www.w3.org/2000/svg';
+  const mk = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+  try {
+    const d = await api('/api/presets/budget');
+    d.rows.forEach(r => {
+      const name = r[0], pct = r[4], over = pct > 100, R = 34, C = 2 * Math.PI * R;
+      const item = el('div', 'ring' + (over ? ' over' : ''));
+      const svg = mk('svg', { viewBox: '0 0 80 80' });
+      svg.append(mk('circle', { cx: 40, cy: 40, r: R, class: 'ring-track' }));
+      const arc = mk('circle', { cx: 40, cy: 40, r: R, class: 'ring-arc', stroke: over ? 'url(#g-warn)' : 'url(#g-ok)' });
+      arc.style.strokeDasharray = '0 ' + C;
+      svg.append(arc);
+      const dial = el('div', 'ring-dial'); dial.append(svg, el('b', '', Math.round(pct) + '%'));
+      item.append(dial, el('span', '', name)); box.append(item);
+      requestAnimationFrame(() => requestAnimationFrame(() => { arc.style.strokeDasharray = (Math.min(pct, 100) / 100 * C) + ' ' + C; }));
+    });
+  } catch (e) { box.textContent = 'Bütçe verisi yüklenemedi.'; }
 })();
 </script>
 </body>

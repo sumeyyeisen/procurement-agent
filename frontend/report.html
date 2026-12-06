@@ -4,37 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Haftalık Satın Alma Raporu</title>
-<style>
-:root { --bg:#f6f7f9; --card:#fff; --text:#1c2430; --muted:#667085; --line:#e4e7ec;
-        --accent:#2f6fed; --warn:#d92d20; color-scheme: light dark; }
-@media (prefers-color-scheme: dark) {
-  :root { --bg:#0f141b; --card:#171e28; --text:#e7ebf0; --muted:#98a2b3; --line:#283140;
-          --accent:#6b9bff; --warn:#f97066; }
-}
-* { box-sizing: border-box; }
-body { margin:0; background:var(--bg); color:var(--text);
-       font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-.wrap { max-width:900px; margin:0 auto; padding:24px; }
-h1 { margin:0; font-size:22px; }
-.sub { color:var(--muted); font-size:13px; margin:4px 0 20px; }
-.kpis { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-bottom:20px; }
-@media (max-width:640px) { .kpis { grid-template-columns:1fr; } }
-.panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:16px; }
-.kpi b { display:block; font-size:24px; font-variant-numeric:tabular-nums; }
-.kpi span { color:var(--muted); font-size:13px; }
-h2 { margin:0 0 10px; font-size:16px; }
-ul { margin:0; padding-left:20px; } li { margin:4px 0; } li.warn { color:var(--warn); }
-table { border-collapse:collapse; width:100%; font-size:13px; }
-th, td { padding:7px 8px; border-bottom:1px solid var(--line); text-align:left; }
-th { color:var(--muted); font-weight:600; }
-td.num { text-align:right; font-variant-numeric:tabular-nums; }
-.scroll { overflow-x:auto; }
-.top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
-button, a.btn { padding:8px 14px; border:1px solid var(--line); border-radius:8px; background:var(--card);
-                color:var(--text); font:inherit; cursor:pointer; text-decoration:none; }
-.note { color:var(--muted); font-size:12px; margin-top:16px; }
-@media print { .noprint { display:none; } body { background:#fff; color:#000; } .panel { break-inside:avoid; } }
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <div class="wrap">
