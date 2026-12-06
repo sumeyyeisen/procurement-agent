@@ -99,6 +99,20 @@ pytest -v          # entegrasyon testleri için önce: docker compose up -d
 
 33 test: birim testleri sorgu doğrulayıcıyı, entegrasyon testleri satır sınırını, zaman aşımını, denetim günlüğünü ve **doğrulayıcı atlatılsa bile veritabanının yazmayı engellediğini** kontrol eder. Testler sırasında `SELECT ... INTO` ile tablo oluşturmanın doğrulayıcıdan geçtiği fark edilip kapatıldı.
 
+## Değerlendirme
+
+`backend/eval_agent.py`, `backend/evals/questions.json` içindeki her soru için doğru cevabı bağımsız bir SQL ile hesaplar ve agent'ın cevabında bu değerlerin geçip geçmediğini kontrol eder. Cevabı veritabanında olmayan sorularda (`"expect": "no_data"`) agent'ın veri olmadığını söylemesini ve sayı uydurmamasını bekler.
+
+```bash
+cd backend
+python eval_agent.py     # ANTHROPIC_API_KEY ve çalışan veritabanı gerekir
+```
+
+Son çalıştırma: **6 sorudan 6'sı doğru.** Bu bir kalite garantisi değil, regresyon kontrolüdür:
+- Set küçüktür ve soruları geliştirici yazmıştır.
+- Kontrol, doğru değerin cevapta geçip geçmediğine bakar; yorumun doğruluğunu ölçmez.
+- Cevapsız soru kontrolü anahtar kelimeye dayanır.
+
 ## Bilinen sınırlamalar
 
 - `/api/ask` için kimlik doğrulama yok; yalnızca istek sınırı var (dakikada 5, günde 50 soru, bellek içi, sunucu yeniden başlayınca sıfırlanır). İnternete açılacaksa kimlik doğrulama ve paylaşılan bir sınırlayıcı (ör. Redis) eklenmelidir.

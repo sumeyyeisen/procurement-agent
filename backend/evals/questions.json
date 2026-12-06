@@ -1,0 +1,27 @@
+[
+  {
+    "question": "Hangi aktif projeler bütçeyi aştı?",
+    "truth_sql": "SELECT p.name FROM projects p JOIN expenses e ON e.project_id = p.id WHERE p.status = 'aktif' GROUP BY p.id HAVING sum(e.amount) > p.budget ORDER BY p.name"
+  },
+  {
+    "question": "Kocaeli Fabrika Genişletme projesinde şimdiye kadar toplam kaç TL harcandı?",
+    "truth_sql": "SELECT round(sum(e.amount)) FROM expenses e JOIN projects p ON p.id = e.project_id WHERE p.name = 'Kocaeli Fabrika Genişletme'"
+  },
+  {
+    "question": "Toplam harcamaya göre en çok harcama yapılan tedarikçi hangisi?",
+    "truth_sql": "SELECT s.name FROM expenses e JOIN suppliers s ON s.id = e.supplier_id GROUP BY s.name ORDER BY sum(e.amount) DESC LIMIT 1"
+  },
+  {
+    "question": "Çimento tekliflerinde ortalama birim fiyatı en düşük tedarikçi hangisi?",
+    "truth_sql": "SELECT s.name FROM quotes q JOIN suppliers s ON s.id = q.supplier_id JOIN materials m ON m.id = q.material_id WHERE m.name = 'Çimento' GROUP BY s.name ORDER BY avg(q.unit_price) LIMIT 1"
+  },
+  {
+    "question": "Veritabanındaki en son harcama tarihine göre son 30 günde en çok harcama yapılan tedarikçi hangisi?",
+    "truth_sql": "SELECT s.name FROM expenses e JOIN suppliers s ON s.id = e.supplier_id WHERE e.expense_date > (SELECT max(expense_date) FROM expenses) - 30 GROUP BY s.name ORDER BY sum(e.amount) DESC LIMIT 1"
+  },
+  {
+    "question": "Trabzon Köprü Projesi'nde toplam kaç TL harcandı?",
+    "truth_sql": "SELECT count(*) FROM projects WHERE name ILIKE '%Trabzon%'",
+    "expect": "no_data"
+  }
+]
