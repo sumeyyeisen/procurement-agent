@@ -1,8 +1,8 @@
 # Procurement Agent
 
-Satın alma ve şantiye maliyeti verilerini güvenli biçimde sorgulayan karar destek paneli. Claude ile AI agent katmanı için tasarlanmış bir altyapı: **salt-okunur veritabanı rolü**, **doğrulamalı sorgu katmanı** ve **denetim günlüğü** hazır.
+Satın alma ve şantiye maliyeti verilerini güvenli biçimde sorgulayan karar destek paneli. Serbest metinle soru soran bir **Claude tool-use agent'ı** içerir; veriye yalnızca **salt-okunur veritabanı rolü**, **doğrulamalı sorgu katmanı** ve **denetim günlüğü** üzerinden erişir.
 
-> **Durum:** Panel ve güvenlik altyapısı çalışıyor. Serbest metinle soru soran Claude agent katmanı (tool use) çalışıyor; her cevapla birlikte kullanılan SQL gösterilir. Veriler tamamen kurgusaldır.
+> **Durum:** Panel, haftalık rapor, güvenlik katmanları ve Claude agent'ı çalışıyor. Veriler tamamen kurgusaldır.
 
 ## Ekran görüntüleri
 
